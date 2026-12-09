@@ -1,0 +1,54 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack ZIP archive if uploaded directly
+        run: |
+          if [ ! -f app/build.gradle.kts ] && [ -f DiscImageStudio-Android.zip ]; then
+            unzip -o DiscImageStudio-Android.zip
+            if [ -d DiscImageStudio-Android ]; then
+              cp -r DiscImageStudio-Android/. .
+              rm -rf DiscImageStudio-Android
+            fi
+          fi
+
+      - name: Verify project files
+        run: |
+          if [ ! -f app/build.gradle.kts ]; then
+            echo "Project files not uploaded yet. Upload DiscImageStudio-Android.zip or unpacked project files to the repository root."
+            exit 0
+          fi
+
+      - name: Set up JDK 17
+        if: hashFiles('app/build.gradle.kts') != '' || hashFiles('DiscImageStudio-Android.zip') != ''
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        if: hashFiles('app/build.gradle.kts') != '' || hashFiles('DiscImageStudio-Android.zip') != ''
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build Debug APK
+        if: hashFiles('app/build.gradle.kts') != '' || hashFiles('DiscImageStudio-Android.zip') != ''
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload Debug APK
+        if: hashFiles('app/build.gradle.kts') != '' || hashFiles('DiscImageStudio-Android.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: DiscImageStudio-Android-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
