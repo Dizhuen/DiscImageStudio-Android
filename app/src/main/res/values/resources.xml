@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">DiscImageStudio</string>
+    <color name="surface_bg">#111218</color>
+    <color name="surface_card">#1C1E28</color>
+    <color name="accent_purple">#B388FF</color>
+    <color name="text_primary">#F2F3F8</color>
+    <color name="text_secondary">#A3A8BD</color>
+    <style name="Theme.DiscImageStudio" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent_purple</item>
+        <item name="android:statusBarColor">@color/surface_card</item>
+        <item name="android:navigationBarColor">@color/surface_bg</item>
+    </style>
+</resources>
